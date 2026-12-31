@@ -1,0 +1,35 @@
+{
+  "name": "perpetual-calendar",
+  "version": "1.0.0",
+  "description": "Calendrier perpétuel français avec vacances scolaires et jours fériés officiels",
+  "private": true,
+  "license": "MIT",
+  "author": "Librasoft",
+  "homepage": "https://github.com/librasoft-fr/perpetual-calendar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/librasoft-fr/perpetual-calendar.git"
+  },
+  "bugs": "https://github.com/librasoft-fr/perpetual-calendar/issues",
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check:apis": "node scripts/check-apis.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

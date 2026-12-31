@@ -1,0 +1,42 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src:/app/src:ro
+      - ./server.js:/app/server.js:ro
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000',r=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  # Tests: "docker compose run --rm test" or "e2e". Not started by "docker compose up",
+  # and each service has its own node_modules.
+  test:
+    image: node:20-alpine
+    profiles: [test]
+    volumes:
+      - .:/app
+      - /app/node_modules
+    working_dir: /app
+    entrypoint: ["sh", "-c"]
+    command: ["npm ci && npx vitest run"]
+
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.63.0-noble
+    profiles: [test]
+    volumes:
+      - .:/app
+      - /app/node_modules
+    working_dir: /app
+    entrypoint: ["sh", "-c"]
+    command: ["npm ci && npx playwright test"]
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      - BASE_URL=http://web:3000

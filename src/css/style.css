@@ -1,0 +1,794 @@
+:root {
+  color-scheme: light;
+  --color-bg: #f8f9fa;
+  --color-text: #212529;
+  --color-border: #dee2e6;
+  --color-header-bg: #343a40;
+  --color-header-text: #f8f9fa;
+  --color-today-bg: #fff3cd;
+  --color-today-border: #ffc107;
+  --color-saturday-bg: #e8f4f8;
+  --color-sunday-bg: #fde8e8;
+  --color-holiday-bg: #d4edda;
+  --color-holiday-border: #28a745;
+  --color-holiday-text: #146c2e;
+  --color-zone-a: #0b5cad;
+  --color-zone-b: #dd5500;
+  --color-zone-c: #b81d5b;
+  --color-btn-bg: #495057;
+  --color-btn-text: #fff;
+  --color-btn-active: #0d6efd;
+  --color-warning-bg: #fff3cd;
+  --color-warning-border: #ffc107;
+  --color-link: #0d6efd;
+  --color-month-header: #495057;
+  --color-week-num: #6c757d;
+  --color-day-info: #6c757d;
+  --font-main: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+/* Screen only: printing always uses the light theme. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #1a1a2e;
+    --color-text: #e0e0e0;
+    --color-border: #3a3a5c;
+    --color-header-bg: #16213e;
+    --color-header-text: #e0e0e0;
+    --color-today-bg: #4a3f00;
+    --color-today-border: #ffc107;
+    --color-saturday-bg: #1a3a4a;
+    --color-sunday-bg: #4a1a1a;
+    --color-holiday-bg: #1a3a2a;
+    --color-holiday-border: #28a745;
+    --color-holiday-text: #69db7c;
+    --color-zone-a: #4dabf7;
+    --color-zone-b: #ff922b;
+    --color-zone-c: #f06595;
+    --color-btn-bg: #3a3a5c;
+    --color-btn-text: #e0e0e0;
+    --color-btn-active: #4a8cff;
+    --color-warning-bg: #4a3f00;
+    --color-warning-border: #ffc107;
+    --color-link: #6cb4ff;
+    --color-month-header: #2d2d4f;
+    --color-week-num: #a9a9bd;
+    --color-day-info: #b4b4c6;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+header {
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  padding: 1rem;
+  text-align: center;
+  position: relative;
+}
+
+header h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+#nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.nav-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.semester-label {
+  font-size: 1.1rem;
+  font-weight: 500;
+  min-width: 14rem;
+  text-align: center;
+}
+
+button {
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--color-btn-bg);
+  color: var(--color-btn-text);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-btn-active);
+  outline-offset: 2px;
+}
+
+/* Not on touch screens, where the hover style stays after a tap. */
+@media (hover: hover) {
+  button:hover {
+    opacity: 0.85;
+    outline: 2px solid var(--color-btn-active);
+    outline-offset: 2px;
+  }
+}
+
+button.active {
+  background: var(--color-btn-active);
+}
+
+#year-input {
+  width: 5.5rem;
+  font-size: 0.875rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  text-align: center;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+#theme-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  padding: 0.5rem;
+}
+
+:root[data-theme="dark"] .icon-moon,
+:root:not([data-theme="dark"]) .icon-sun {
+  display: none;
+}
+
+/* Zone colours: .zone-a/b/c set the colour, the components below use it. */
+.zone-a { --zone-color: var(--color-zone-a); }
+.zone-b { --zone-color: var(--color-zone-b); }
+.zone-c { --zone-color: var(--color-zone-c); }
+
+/* Shown by the mobile layout only */
+.month-tabs,
+.today-icon,
+.month-holidays {
+  display: none;
+}
+
+.zone-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--zone-color);
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.zone-label {
+  font-size: 0.875rem;
+  margin-right: 0.25rem;
+}
+
+main {
+  padding: 1rem;
+  max-width: 100%;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+  font-size: 1rem;
+  color: var(--color-week-num);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  min-width: 0;
+}
+
+.month-column {
+  min-width: 240px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.month-header {
+  margin: 0;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  background: var(--color-month-header);
+  color: var(--color-header-text);
+}
+
+.day-row {
+  display: grid;
+  grid-template-columns: 2rem 2.5rem 1fr 3.5rem;
+  gap: 2px;
+  padding: 1px 4px;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--color-border);
+  align-items: baseline;
+  min-height: 1.4rem;
+  position: relative;
+}
+
+/* One 3px lane per zone, 1px apart. Room is kept on every row so that days stay aligned. */
+.calendar-grid .day-row {
+  padding-left: 7px;
+}
+
+.calendar-grid.all-zones .day-row {
+  padding-left: 15px;
+}
+
+.zone-bars {
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: 2px;
+  display: flex;
+  gap: 1px;
+}
+
+.zone-bar {
+  width: 3px;
+  background: var(--zone-color, transparent);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.day-row:last-child {
+  border-bottom: none;
+}
+
+.day-num {
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-abbr {
+  text-decoration: none;
+  font-size: 0.75rem;
+}
+
+.day-info {
+  font-size: 0.75rem;
+  color: var(--color-day-info);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day-info.holiday-name {
+  color: var(--color-holiday-text);
+  font-weight: 500;
+}
+
+.week-num {
+  text-align: right;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--color-week-num);
+}
+
+/* Highlight classes — order matters for cumulation */
+.day-row.saturday {
+  background: var(--color-saturday-bg);
+}
+
+.day-row.sunday {
+  background: var(--color-sunday-bg);
+  font-weight: 500;
+}
+
+.day-row.public-holiday {
+  background: var(--color-holiday-bg);
+  box-shadow: inset -3px 0 var(--color-holiday-border);
+}
+
+.day-row.today {
+  background: var(--color-today-bg);
+  outline: 2px solid var(--color-today-border);
+  outline-offset: -2px;
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* Cumulative: today + holiday */
+.day-row.today.public-holiday {
+  background: linear-gradient(135deg, var(--color-today-bg) 50%, var(--color-holiday-bg) 50%);
+}
+
+/* Holiday panel */
+.holiday-panel {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.panel-section {
+  margin-bottom: 1rem;
+}
+
+.panel-section h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.panel-section ul {
+  margin: 0;
+  padding-left: 1.5rem;
+  font-size: 0.85rem;
+}
+
+.panel-section li {
+  margin-bottom: 0.2rem;
+}
+
+.api-warning {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.zone-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.zone-card {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--zone-color);
+  border-radius: 4px;
+}
+
+.zone-card h4 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.zone-academies {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-day-info);
+}
+
+.other-territories {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.other-territories summary {
+  cursor: pointer;
+  margin-bottom: 0.4rem;
+}
+
+/* Legend */
+.legend {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.legend h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.legend-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 3px;
+  border: 1px solid var(--color-border);
+}
+
+.today-swatch { background: var(--color-today-bg); border-color: var(--color-today-border); }
+.saturday-swatch { background: var(--color-saturday-bg); }
+.sunday-swatch { background: var(--color-sunday-bg); }
+.holiday-swatch { background: var(--color-holiday-bg); border-color: var(--color-holiday-border); }
+
+.zone-swatch {
+  display: inline-block;
+  width: 4px;
+  height: 1rem;
+  background: var(--zone-color);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.legend-note {
+  font-size: 0.8rem;
+  color: var(--color-day-info);
+  margin: 0.5rem 0 0;
+}
+
+.legend-note a {
+  color: var(--color-link);
+}
+
+.install-banner {
+  position: fixed;
+  z-index: 10;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 40%);
+  font-size: 0.875rem;
+}
+
+.install-banner[hidden],
+.install-banner [hidden] {
+  display: none;
+}
+
+#install-text {
+  flex: 1;
+}
+
+#install-btn {
+  background: var(--color-btn-active);
+}
+
+/* Mobile: horizontal scroll */
+@media (max-width: 960px) {
+  .calendar-grid {
+    grid-template-columns: repeat(6, minmax(240px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --tap: 2.75rem;
+    --gap: 0.5rem;
+  }
+
+  button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .desktop-only,
+  .semester-btn,
+  .zone-label,
+  .keyboard-note {
+    display: none;
+  }
+
+  header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Three rows: period, year and zones, months. Only the months stay when scrolling. */
+  header {
+    position: sticky;
+    top: calc(-2 * (var(--tap) + var(--gap)));
+    z-index: 5;
+    padding: var(--gap);
+  }
+
+  #nav {
+    display: grid;
+    grid-template-columns: var(--tap) 1.75rem 1fr var(--tap) var(--tap);
+    grid-template-areas:
+      "label label label today theme"
+      "year year zones zones zones"
+      "prev months months months next";
+    grid-auto-rows: var(--tap);
+    gap: var(--gap);
+    align-items: stretch;
+  }
+
+  .nav-row { display: contents; }
+
+  .semester-label {
+    grid-area: label;
+    align-self: center;
+    min-width: 0;
+    padding-left: 0.25rem;
+    font-size: clamp(0.95rem, 4.8vw, 1.2rem);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  #today-btn,
+  #theme-btn,
+  #prev-semester,
+  #next-semester {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  #today-btn { grid-area: today; }
+  #prev-semester { grid-area: prev; }
+  #next-semester { grid-area: next; }
+
+  #theme-btn {
+    top: var(--gap);
+    right: var(--gap);
+    width: var(--tap);
+    height: var(--tap);
+  }
+
+  /* A small calendar page with today's number */
+  .today-icon {
+    display: block;
+    width: 1.5rem;
+    border: 2px solid currentColor;
+    border-top-width: 5px;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1rem;
+  }
+
+  /* 16px at least, or iOS zooms in when the field gets the focus */
+  #year-input {
+    grid-area: year;
+    width: 100%;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 10px;
+    appearance: textfield;
+  }
+
+  #year-input::-webkit-inner-spin-button { display: none; }
+
+  .zone-row,
+  .month-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--color-btn-bg);
+  }
+
+  .zone-row { grid-area: zones; }
+  .month-tabs { grid-area: months; }
+
+  .zone-row button,
+  .month-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+    border-radius: 7px;
+    background: transparent;
+  }
+
+  .zone-row button.active,
+  .month-tabs button.active {
+    background: var(--color-btn-active);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .month-tabs button { font-size: clamp(0.7rem, 3.4vw, 0.85rem); }
+
+  .month-tabs .current-month {
+    text-decoration: underline 2px var(--color-today-border);
+    text-underline-offset: 4px;
+  }
+
+  main { padding: 0 var(--gap) var(--gap); }
+
+  /* Over the content, so that the calendar does not jump while loading */
+  .loading {
+    position: fixed;
+    z-index: 9;
+    left: 50%;
+    bottom: 1rem;
+    translate: -50% 0;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: var(--color-header-bg);
+    color: var(--color-header-text);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(6, 100%);
+    gap: 1rem;
+    margin: 0 calc(-1 * var(--gap));
+    padding: 0 var(--gap);
+    scroll-padding: 0 var(--gap);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .calendar-grid::-webkit-scrollbar { display: none; }
+
+  .month-column {
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .month-header {
+    padding: 0.75rem 0.25rem 0.5rem;
+    font-size: 1.35rem;
+    text-align: left;
+    background: none;
+    color: var(--color-text);
+  }
+
+  .month-holidays {
+    display: block;
+    margin: 0 0 0.75rem;
+    padding: 0.35rem 0.75rem;
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-size: 0.85rem;
+  }
+
+  .month-holidays li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    padding: 0.25rem 0;
+  }
+
+  .month-holiday-zones { font-weight: 600; }
+  .month-holiday-zones .zone-dot { margin-right: 0.2rem; box-shadow: none; }
+  .month-holiday-zones .zone-dot:not(:first-child) { margin-left: 0.45rem; }
+  .month-holiday-name { flex: 1 1 auto; }
+
+  .month-holiday-dates {
+    color: var(--color-day-info);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .day-row {
+    grid-template-columns: 1.6rem 2.3rem 1fr auto;
+    gap: 0.4rem;
+    min-height: 1.95rem;
+    padding-right: 0.6rem;
+    align-items: center;
+    font-size: 1rem;
+    /* Room for the month tabs above, and for the install banner below */
+    scroll-margin: 4.5rem 0 6rem;
+  }
+
+  .day-row.monday { border-top: 1px solid var(--color-day-info); }
+
+  .day-num { font-weight: 600; }
+  .day-abbr { font-size: 0.85rem; color: var(--color-day-info); }
+  .day-info { font-size: 0.9rem; }
+  .week-num { font-size: 0.75rem; }
+
+  .holiday-panel,
+  .legend {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+  }
+
+  .panel-section ul {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .panel-section li {
+    margin: 0;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .panel-section li:last-child { border-bottom: 0; }
+
+  .zone-card { border-radius: 8px; }
+
+  .other-territories summary { padding: 0.75rem 0; }
+
+  .legend-list { gap: 0.5rem 1rem; }
+
+  .install-banner { border-radius: 12px; }
+
+  .install-banner button {
+    min-width: var(--tap);
+    min-height: var(--tap);
+    border-radius: 10px;
+  }
+
+  /* The end of the page stays reachable below the banner */
+  body:has(.install-banner:not([hidden])) { padding-bottom: 5.5rem; }
+}
+
+/* Print */
+@media print {
+  header { background: #fff; color: #000; }
+  .month-header { background: #eee; color: #000; }
+  button, #year-input, .zone-row, .install-banner { display: none; }
+  .calendar-grid { grid-template-columns: repeat(6, 1fr); overflow: visible; }
+  .day-row.today { outline: 2px solid #000; }
+  .holiday-panel, .legend { page-break-before: auto; }
+  body { font-size: 9pt; }
+}

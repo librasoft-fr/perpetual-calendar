@@ -1,0 +1,34 @@
+# Every week, checks that the official APIs still answer in the expected format.
+# If they do not, opens an issue, or comments on the one already open.
+name: API format
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: node scripts/check-apis.js report.md
+      - name: Report the change of format
+        if: failure() && hashFiles('report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Le contrôle hebdomadaire a reçu une réponse que l'application ne sait plus lire."
+            echo
+            cat report.md
+            echo
+            echo "Format attendu : \`scripts/api-format.js\`. Lecture dans l'application : \`src/js/api.js\`."
+          } | bash scripts/report-issue.sh api-format "Le format d'une API officielle a changé"

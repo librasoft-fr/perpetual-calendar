@@ -1,0 +1,22 @@
+name: Signaler un problème
+description: Quelque chose ne fonctionne pas ou une date est fausse
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que vous voyez, et ce que vous attendiez.
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Période et zone concernées
+      description: La fin de l'adresse affichée par l'application.
+      placeholder: "#year=2026&semester=2&zone=A"
+  - type: input
+    id: browser
+    attributes:
+      label: Navigateur et appareil
+      placeholder: Firefox 140 sur Windows, Safari sur iPhone…

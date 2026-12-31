@@ -1,0 +1,38 @@
+# Every week, looks for known vulnerabilities in the dependencies.
+# If there are any, opens an issue, or comments on the one already open.
+name: Dependencies
+
+on:
+  schedule:
+    - cron: '27 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: npm audit | tee audit.txt
+        shell: bash # stops on a failure of npm, not only of tee
+      - name: Report the vulnerabilities
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # npm also fails when its registry is down: nothing to report then.
+          grep -q '^Severity:' audit.txt || exit 0
+          {
+            echo "Le contrôle hebdomadaire a trouvé des failles connues dans les dépendances."
+            echo "Pour les corriger : \`npm audit fix\`, puis relancer les tests."
+            echo
+            echo '```'
+            cat audit.txt
+            echo '```'
+          } | bash scripts/report-issue.sh vulnerability "Une dépendance a une faille connue"

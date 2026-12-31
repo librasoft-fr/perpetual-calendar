@@ -1,0 +1,15 @@
+name: Proposer une évolution
+description: Une idée pour améliorer le calendrier
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Le besoin
+      description: Ce que vous cherchez à faire et ce qui manque aujourd'hui.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: La solution imaginée
